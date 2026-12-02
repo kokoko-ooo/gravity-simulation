@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍎 シミュレーション</title>
+
+<style>
+body{
+    margin:0;
+    background:#eef7ff;
+    font-family:sans-serif;
+    text-align:center;
+}
+
+h1{
+    margin-top:20px;
+}
+
+.controls{
+    margin:15px;
+}
+
+button{
+    padding:10px 25px;
+    font-size:18px;
+    border:none;
+    border-radius:10px;
+    margin:5px;
+    cursor:pointer;
+}
+
+#toggleBtn{
+    background:#4CAF50;
+    color:white;
+}
+
+#resetBtn{
+    background:#2196F3;
+    color:white;
+}
+
+canvas{
+    background:linear-gradient(#dff4ff,#ffffff);
+    border:2px solid #555;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🍎 シミュレーション</h1>
+
+<div class="controls">
+    <button id="toggleBtn">ON</button>
+    <button id="resetBtn">リセット</button>
+</div>
+
+<p>りんごをタップしてみよう</p>
+
+<canvas id="canvas" width="800" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let modeOn = true;
+const floorY = 400;
+
+let apple;
+
+function resetApple(){
+    apple = {
+        x: 380,
+        y: 150,
+        vy: 0,
+        attached: true
+    };
+}
+
+resetApple();
+
+document.getElementById("toggleBtn").onclick = function(){
+
+    modeOn = !modeOn;
+
+    this.textContent = modeOn ? "ON" : "OFF";
+
+    this.style.background =
+        modeOn ? "#4CAF50" : "#F44336";
+};
+
+document.getElementById("resetBtn").onclick = () => {
+    resetApple();
+};
+
+canvas.addEventListener("click",(e)=>{
+
+    if(!apple.attached) return;
+
+    const rect = canvas.getBoundingClientRect();
+
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    const dx = mx - apple.x;
+    const dy = my - apple.y;
+
+    if(Math.sqrt(dx*dx + dy*dy) < 35){
+        apple.attached = false;
+    }
+});
+
+function drawTree(){
+
+    ctx.fillStyle = "#8D6E63";
+    ctx.fillRect(350,180,40,240);
+
+    ctx.fillStyle = "#4CAF50";
+
+    ctx.beginPath();
+    ctx.arc(370,170,90,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(300,220,70,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(440,220,70,0,Math.PI*2);
+    ctx.fill();
+}
+
+function drawApple(){
+
+    ctx.font = "50px serif";
+    ctx.fillText("🍎", apple.x - 20, apple.y + 15);
+
+    if(apple.attached){
+
+        ctx.strokeStyle = "#333";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(apple.x + 5, apple.y - 40);
+        ctx.lineTo(apple.x + 5, apple.y - 15);
+        ctx.stroke();
+    }
+}
+
+function update(){
+
+    if(!apple.attached){
+
+        if(modeOn){
+            apple.vy += 0.15;
+        }
+
+        apple.y += apple.vy;
+
+        if(apple.y > floorY){
+            apple.y = floorY;
+            apple.vy = 0;
+        }
+    }
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle = "#7CB342";
+    ctx.fillRect(0,430,800,70);
+
+    drawTree();
+    drawApple();
+
+    requestAnimationFrame(update);
+}
+
+update();
+</script>
+
+</body>
+</html>
